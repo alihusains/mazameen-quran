@@ -1,55 +1,46 @@
 # મઝામીને કુરઆન — વિષય સૂચિ
 
-A standalone, static topic index for **મઝામીને કુરઆન** (Quran verses grouped by subject).
-Pick a topic to read each ayah with its Arabic text, Gujarati translation, transliteration,
-and metadata (surah, juz, ruku, page, Makki/Madani, audio links, notes).
+Static topic index for **મઝામીને કુરઆન** (Quran verses grouped by subject).
+
+Browse flow: **અક્ષર (letter) → વિષય (subject) → આયતો (ayah items)**.  
+Each ayah shows Arabic text, Gujarati transliteration, Gujarati translation, and metadata (surah, ayah, juz, ruku, page, Makki/Madani, notes/audio when present).
 
 ## Live page
 
 GitHub Pages: <https://alihusains.github.io/mazameen-quran/>
 
+## Data
+
+- Source: 91 `.xlsx` workbooks from the Mazameen-e-Quran Google Drive archive (23 letter folders, topics 1–1304; 230–329 missing in the source archive).
+- Ayah text/metadata joined from `quran_final` on `(surah_no, ayah_no)`.
+- Built output: **23 letters, 1,204 topics, 11,384 ayah references** (5,077 unique ayahs).
+
+### Database
+
+`mazameen.db` (SQLite) is the canonical dataset:
+
+- `categories` — nested categories (`kind='letter'` root, `kind='topic'` child) with `parent_id`.
+- `items` — ayah references per topic with Arabic, Gujarati, transliteration, and Quran metadata.
+
+### Static app
+
+The GitHub Pages app reads `data.js` (exported from the same dataset). No backend required.
+
 ## Run locally
 
 ```bash
 cd quran-index
-python3 -m http.server 8765
-# open http://127.0.0.1:8765/
+python3 -m http.server 8766
+# open http://127.0.0.1:8766/
 ```
 
-The page is fully static: `index.html`, `styles.css`, `app.js`, `data.js`, and `fonts/`.
-No build step or server is needed to view it.
+## Rebuild
 
-## Rebuild data
+The full build was produced by extracting the Drive `.xlsx` archive and joining `quran_final`.  
+Rebuild scripts/artifacts used during extraction are in the build workspace (`extract_all.py`, `build_db.py`) and can regenerate `mazameen.db` + `data.js` from the downloaded source files.
 
-```bash
-python3 build_data.py
-```
+## Notes
 
-`build_data.py` fetches the published Google Sheets tabs (categories, subject items, and
-`quran_final`), expands ayah ranges, joins on `(sura_id, ayat_no)`, and rewrites `data.js`.
-
-- Categories tab: `1 A TO 10 A SUBJECT INDEX` (gid `554795549`)
-- Items tab: `01 A   TO   10 A  ` (gid `5690688`)
-- Quran tab: `quran_final` (gid `2131119585`)
-
-Current data: 10 categories · 153 references · 200 ayah occurrences (196 unique) · 56 surahs.
-
-## Fonts
-
-- **Noto Serif Gujarati / Noto Sans Gujarati** — Google Fonts, SIL Open Font License 1.1
-- **GujDua** (`fonts/guj_dua.ttf`) — custom legacy Gujarati transliteration font,
-  from <https://alihusains.github.io/dnaq/> (CDN: `alihusains/custom-fonts-gujarati`)
-- **AlQalamQuranMajeed2** (`fonts/AlQalamQuranMajeed2.woff2`) — Quranic Arabic font,
-  from <https://alihusains.github.io/dnaq/>
-
-Transliteration text is stored in legacy-font encoding and is rendered with `GujDua`.
-
-## Features
-
-- Index of 10 topics with page number, ayah/surah/reference counts, and reference chips
-- Topic view with Arabic ayah, transliteration, Gujarati translation, metadata chips,
-  collapsible notes and audio players where available
-- Instant search across topic titles, surah names, references, Arabic, and Gujarati translation
-- Per-topic filter with shareable `#/category/N?q=...` links
-- Keyboard shortcut: `/` focuses search, `Esc` clears it
-- Responsive layout, reduced-motion support, print styles
+- 3 topics have no parseable ayah reference in the source sheets (source rows are out-of-range/typo): 486, 644, 1051.
+- Topic range 230–329 is absent from the source Drive archive.
+- Transliteration uses the legacy `GujDua` font encoding (bundled in `fonts/`).
