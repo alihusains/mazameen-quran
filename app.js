@@ -61,6 +61,38 @@
 
   var state = { view:"home", homeQuery:"", letterOrd:null, letterQuery:"", topicNo:null, topicQuery:"", detailItems:[], cameFromIndex:false };
 
+  /* reading font size (applies to arabic, transliteration and translation) */
+  var FS_KEY = "mazameen-fontsize";
+  var FS_LEVELS = [
+    { scale: 0.8,  label: "ખૂબ નાનું" },
+    { scale: 0.9,  label: "નાનું" },
+    { scale: 1,    label: "સાદું" },
+    { scale: 1.12, label: "મોટું" },
+    { scale: 1.28, label: "ખૂબ મોટું" },
+    { scale: 1.5,  label: "વિશાળ" }
+  ];
+  var fsIdx = 2;
+  try {
+    var fsSaved = parseInt(localStorage.getItem(FS_KEY), 10);
+    if (fsSaved >= 0 && fsSaved < FS_LEVELS.length) fsIdx = fsSaved;
+  } catch (e) {}
+  function applyFontSize() {
+    document.documentElement.setAttribute("data-fs", String(fsIdx));
+    var minus = document.getElementById("fsMinus"), plus = document.getElementById("fsPlus"), val = document.getElementById("fsVal");
+    if (minus) minus.disabled = fsIdx === 0;
+    if (plus) plus.disabled = fsIdx === FS_LEVELS.length - 1;
+    if (val) val.textContent = FS_LEVELS[fsIdx].label;
+    try { localStorage.setItem(FS_KEY, String(fsIdx)); } catch (e) {}
+  }
+  function fontCtlHtml() {
+    return '<div class="font-ctl" role="group" aria-label="વાંચવાના અક્ષરનું કદ">' +
+      '<span class="font-ctl-cap" aria-hidden="true">અક્ષર કદ</span>' +
+      '<button type="button" class="font-ctl-btn" id="fsMinus" data-fs-step="-1" title="અક્ષર કદ ઘટાડો" aria-label="અક્ષર કદ ઘટાડો"><span class="font-ctl-glyph" aria-hidden="true">અ</span></button>' +
+      '<span class="font-ctl-val" id="fsVal" aria-live="polite"></span>' +
+      '<button type="button" class="font-ctl-btn" id="fsPlus" data-fs-step="1" title="અક્ષર કદ વધારો" aria-label="અક્ષર કદ વધારો"><span class="font-ctl-glyph font-ctl-glyph--big" aria-hidden="true">અ</span></button>' +
+    '</div>';
+  }
+
   function parseHash() {
     var raw = String(location.hash || "").replace(/^#\/?/, "");
     var qi = raw.indexOf("?");
@@ -355,6 +387,7 @@
           '<button class="search-clear" id="topicClear" type="button" aria-label="ફિલ્ટર સાફ કરો"'+(q?'':' hidden')+'>'+ICONS.close+'</button>' +
           '<kbd class="search-kbd" aria-hidden="true">/</kbd>' +
         '</div>' +
+        fontCtlHtml() +
         '<div class="detail-count" id="topicCount" role="status" aria-live="polite"></div>' +
       '</div>' +
       (items.length===0 ? '<div class="empty-state"><div class="empty-icon" aria-hidden="true">'+ICONS.searchPlain+'</div><h3 class="empty-title">આ વિષય માટે આયત સંદર્ભ મળ્યો નથી</h3><p class="empty-text">સ્રોત ફાઈલમાં આ વિષયનો સંદર્ભ અમાન્ય/અધૂરો છે.</p></div>' :
@@ -370,6 +403,7 @@
     state.detailItems = items.map(function(it, i){ return {k:it.k, a:it.a, hay: AYAH_HAY.get(it.k)||'', el: cards[i]}; });
     bindSearch('topicSearch','topicClear',null,'topicEmptyClear', function(v){ state.topicQuery=v; history.replaceState(null,'', routeFor('topic', n, v)); applyTopicFilter(v); });
     applyTopicFilter(q);
+    applyFontSize();
   }
   function applyTopicFilter(query) {
     var q=(query||'').trim(); var tokens = tokenize(q);
@@ -393,6 +427,13 @@
     var back = e.target && e.target.closest ? e.target.closest('[data-back]') : null;
     if (back && state.cameFromIndex) { e.preventDefault(); history.back(); }
   });
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('.font-ctl-btn[data-fs-step]') : null;
+    if (btn && !btn.disabled) {
+      fsIdx = Math.max(0, Math.min(FS_LEVELS.length - 1, fsIdx + Number(btn.getAttribute('data-fs-step') || 0)));
+      applyFontSize();
+    }
+  });
   document.addEventListener('keydown', function(event){
     var active=document.activeElement; var tag=active&&active.tagName?active.tagName:''; var typing = tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||Boolean(active&&active.isContentEditable);
     if (event.key==='/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
@@ -413,5 +454,6 @@
   }
   window.addEventListener('hashchange', handleRoute);
   initFooter();
+  applyFontSize();
   handleRoute();
 })();

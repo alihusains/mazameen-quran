@@ -1344,7 +1344,7 @@ mark {
   background: linear-gradient(180deg, #f1f6f1 0%, #f7f8f2 100%);
   color: #173b31;
   font-family: var(--font-ar);
-  font-size: clamp(1.72rem, 2.8vw, 2.2rem);
+  font-size: calc(clamp(1.72rem, 2.8vw, 2.2rem) * var(--fs-scale));
   font-weight: 400;
   line-height: 2.05;
   text-align: right;
@@ -1391,7 +1391,7 @@ mark {
   margin: 0;
   color: #463821;
   font-family: var(--font-translit);
-  font-size: 1.45rem;
+  font-size: calc(clamp(1.18rem, 1.9vw, 1.45rem) * var(--fs-scale));
   font-weight: 400;
   line-height: 1.95;
   letter-spacing: 0;
@@ -1408,11 +1408,99 @@ mark {
   margin: 3px 0 0;
   color: #22342d;
   font-family: var(--font-guj);
-  font-size: clamp(1.14rem, 1.5vw, 1.32rem);
+  font-size: calc(clamp(1.14rem, 1.5vw, 1.32rem) * var(--fs-scale));
   font-weight: 500;
   line-height: 1.95;
   text-align: left;
   overflow-wrap: break-word;
+}
+
+/* ---------- reading font size ---------- */
+
+:root {
+  --fs-scale: 1;
+}
+
+html[data-fs="0"] { --fs-scale: 0.8; }
+html[data-fs="1"] { --fs-scale: 0.9; }
+html[data-fs="2"] { --fs-scale: 1; }
+html[data-fs="3"] { --fs-scale: 1.12; }
+html[data-fs="4"] { --fs-scale: 1.28; }
+html[data-fs="5"] { --fs-scale: 1.5; }
+
+.font-ctl {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.font-ctl-cap {
+  margin-right: 1px;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.font-ctl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface-warm);
+  color: var(--green-800);
+  font-family: var(--font-guj);
+  cursor: pointer;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.font-ctl-btn:hover:not(:disabled) {
+  border-color: rgba(201, 151, 63, 0.6);
+  background: var(--gold-pale);
+  color: var(--gold-deep);
+}
+
+.font-ctl-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.font-ctl-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.font-ctl-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.font-ctl-glyph {
+  font-size: 0.92rem;
+  line-height: 1;
+  transform: translateY(1px);
+}
+
+.font-ctl-glyph--big {
+  font-size: 1.42rem;
+}
+
+.font-ctl-val {
+  min-width: 3.7em;
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* ---------- notes ---------- */
@@ -1976,6 +2064,13 @@ mark {
     font-size: 0.75rem;
   }
 
+  .font-ctl { gap: 5px; padding: 4px 7px; }
+  .font-ctl-cap { display: none; }
+  .font-ctl-btn { width: 30px; height: 30px; border-radius: 8px; }
+  .font-ctl-glyph { font-size: 0.84rem; }
+  .font-ctl-glyph--big { font-size: 1.22rem; }
+  .font-ctl-val { min-width: 3.2em; font-size: 0.7rem; }
+
   .ayah-list {
     gap: 15px;
   }
@@ -2024,7 +2119,7 @@ mark {
     margin: 14px 0 13px;
     padding: 13px 16px 16px;
     border-radius: 14px;
-    font-size: clamp(1.55rem, 7.6vw, 1.95rem);
+    font-size: calc(clamp(1.55rem, 7.6vw, 1.95rem) * var(--fs-scale));
     line-height: 2;
   }
 
@@ -2034,7 +2129,7 @@ mark {
   }
 
   .ayah-translit {
-    font-size: 1.3rem;
+    font-size: calc(1.3rem * var(--fs-scale));
     line-height: 1.9;
   }
 
@@ -2043,7 +2138,7 @@ mark {
   }
 
   .ayah-guj {
-    font-size: 1.12rem;
+    font-size: calc(1.12rem * var(--fs-scale));
     line-height: 1.9;
   }
 
@@ -2177,15 +2272,33 @@ mark {
 
   .ayah-ar {
     padding: 12px 13px 14px;
-    font-size: clamp(1.42rem, 7.2vw, 1.8rem);
+    font-size: calc(clamp(1.42rem, 7.2vw, 1.8rem) * var(--fs-scale));
   }
 
   .ayah-translit {
-    font-size: 1.22rem;
+    font-size: calc(1.22rem * var(--fs-scale));
   }
 
   .ayah-guj {
-    font-size: 1.06rem;
+    font-size: calc(1.06rem * var(--fs-scale));
+  }
+
+  .detail-toolbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .detail-toolbar .search-box {
+    flex: 1 1 100%;
+  }
+
+  .font-ctl {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .font-ctl-val {
+    display: none;
   }
 
   .pager-link {
