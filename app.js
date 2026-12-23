@@ -201,6 +201,29 @@
     if (emptyClear) emptyClear.addEventListener('click', function(){ if(!input) return; input.value=''; input.dispatchEvent(new Event('input',{bubbles:true})); input.focus(); });
   }
 
+  /* hint chips derived from topic titles */
+  var HINT_STOP = {"છે":1,"થી":1,"થિ":1,"થઈ":1,"અને":1,"માટે":1,"ના":1,"ની":1,"ને":1,"કરો":1,"કરવા":1,"કરી":1,"કરે":1,"સર્વે":1,"દરેક":1,"થતા":1,"થાય":1,"થવા":1,"નું":1,"એ":1,"કે":1,"પણ":1,"સાથે":1,"વિષય":1,"આયત":1,"આયતો":1,"સૂરહ":1,"રુકુ":1,"દ્વારા":1,"થકી":1,"જ":1,"જે":1,"નથી":1,"હોય":1,"થઈ":1};
+  var HINT_CACHE = null;
+  function hintTerms() {
+    if (HINT_CACHE) return HINT_CACHE;
+    var counts = new Map();
+    model.topics.forEach(function (t) {
+      tokenize(t.title).forEach(function (w) {
+        if (w.length < 3 || HINT_STOP[w] || !/^[ઁ-୏]+$/.test(w)) return;
+        counts.set(w, (counts.get(w) || 0) + 1);
+      });
+    });
+    var arr = []; counts.forEach(function (c, w) { arr.push({ w: w, c: c }); });
+    arr.sort(function (a, b) { return b.c - a.c || (a.w < b.w ? -1 : 1); });
+    var curated = ["અલ્લાહ", "નમાઝ", "કયામત", "૨:૨૫૫"];
+    var seen = {}; var out = [];
+    curated.concat(arr.slice(0, 8).map(function (x) { return x.w; })).forEach(function (w) {
+      if (!seen[w]) { seen[w] = 1; out.push(w); }
+    });
+    HINT_CACHE = out.slice(0, 12);
+    return HINT_CACHE;
+  }
+
   /* HOME */
   function renderHome(query, animate) {
     state.view='home'; state.homeQuery=query||''; state.letterOrd=null; state.topicNo=null; state.detailItems=[]; state.cameFromIndex=false;
@@ -226,10 +249,8 @@
       '<button class="search-clear" id="homeClear" type="button" aria-label="શોધ સાફ કરો"'+(q?'':' hidden')+'>'+ICONS.close+'</button>' +
       '<kbd class="search-kbd" aria-hidden="true">/</kbd></div>' +
       '<div class="search-hints" id="homeHints"'+(hasQuery?' hidden':'')+'><span class="hints-label">શોધવાનો પ્રયાસ કરો:</span>' +
-      '<button class="hint-chip" type="button" data-hint="અલ્લાહ">અલ્લાહ</button>' +
-      '<button class="hint-chip" type="button" data-hint="નમાઝ">નમાઝ</button>' +
-      '<button class="hint-chip" type="button" data-hint="કયામત">કયામત</button>' +
-      '<button class="hint-chip" type="button" data-hint="૨:૨૫૫">૨:૨૫૫</button></div></div></div>' +
+      hintTerms().map(function (w) { return '<button class="hint-chip" type="button" data-hint="'+esc(w)+'">'+esc(w)+'</button>'; }).join('') +
+      '</div></div></div>' +
       '<section class="index-section" aria-labelledby="listTitle"><div class="section-head"><h2 class="section-title" id="listTitle">'+(hasQuery?'શોધ પરિણામો':'અક્ષર પસંદ કરો')+'</h2><p class="result-summary" id="homeSummary" role="status" aria-live="polite"></p></div>' +
       '<div class="cat-grid letter-grid" id="homeGrid"></div>' +
       '<div class="empty-state" id="homeEmpty" hidden><div class="empty-icon" aria-hidden="true">'+ICONS.searchPlain+'</div><h3 class="empty-title">કોઈ મેળ મળ્યો નથી</h3><p class="empty-text">“<strong id="homeEmptyQ"></strong>” માટે કોઈ પરિણામ મળ્યું નથી.</p><button class="btn-outline" id="homeEmptyClear" type="button">'+ICONS.close+' શોધ સાફ કરો</button></div></section>';
